@@ -55,3 +55,10 @@ The Lean files and how to check them (Lean v4.35.0-rc4, Mathlib commit
 
 R. Sergi, *A perfect Mondrian partition of an integer square*, preprint, Zenodo, 2026.
 <https://doi.org/10.5281/zenodo.25240442>
+
+## License
+
+Copyright 2026 Remi Sergi. Everything in this repository (the paper, its sources, the data, the
+programs and the Lean files) is licensed under the Creative Commons Attribution 4.0 International
+License (CC BY 4.0): see `LICENSE`, or <https://creativecommons.org/licenses/by/4.0/>. To give
+credit, cite the paper as above.
