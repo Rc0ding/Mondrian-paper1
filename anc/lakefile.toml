@@ -1,0 +1,8 @@
+# Minimal Lake project to check the two Lean files. Not compiled in the environment where this
+# file was written; the Lean and Mathlib versions are those of the checks reported in the paper.
+name = "pmp24"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "9454a4c25a2b923eb55dba3098f2d6ae0484d09b"

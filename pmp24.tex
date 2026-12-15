@@ -1,0 +1,339 @@
+% A perfect Mondrian partition of an integer square (24 rectangles).
+% Build: pdflatex pmp24 (twice), or tectonic --outdir build pmp24.tex. The source is ASCII only.
+% Needs reduced24.tex, strips24.tex, lengths24.tex, figure24.tex and cover24.tex (python make_figures.py).
+% arXiv package: python build_arxiv.py (adds the ancillary files in anc/).
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+
+\newcommand{\anc}[1]{\texttt{anc/#1}}
+% More space around section titles than amsart gives by default.
+\makeatletter
+\def\section{\@startsection{section}{1}\z@{1.8\linespacing\@plus.6\linespacing}{\linespacing}%
+  {\normalfont\scshape\centering}}
+\makeatother
+\newcommand{\stripheadA}{strip}
+\newcommand{\stripheadB}{rectangles, from bottom to top}
+\newcommand{\stripheadC}{their heights (sum $6\,600$)}
+
+\title{A perfect Mondrian partition of an integer square}
+\author{Remi Sergi}
+\email{remi.sergi@gmail.com}
+
+\subjclass[2020]{05B45, 52C20}
+\keywords{Mondrian art problem, Mondrian puzzle, perfect Mondrian partition, tiling by rectangles}
+
+\begin{document}
+
+\begin{abstract}
+We exhibit a partition of the square of side $n=4\,435\,200$ into $24$ rectangles with integer
+side lengths, all of area $n^2/24$, whose $48$ side lengths are pairwise distinct. In particular
+no two of the rectangles are congruent, so the least defect $M(n)$ of the Mondrian art problem
+vanishes for this $n$ and the conjecture that no square admits a perfect Mondrian partition is
+false. The same partition was found independently by V.~Tao~\cite{Tao}. We give a proof that
+can be checked by hand, starting from a rectangle of size $16\,128\times6\,600$ cut into $24$
+pieces. The coordinates, three verification programs and two Lean~4 files are provided as
+ancillary files.
+\end{abstract}
+
+\maketitle
+
+\begin{center}
+\input{cover24}
+
+\smallskip
+{\small The $24$ rectangles of Theorem~\ref{thm:main}, drawn to scale. The colours are only
+decorative.}
+\end{center}
+\clearpage
+
+\section{Introduction}
+
+A \emph{partition} of a square into rectangles is a family of rectangles with pairwise
+disjoint interiors whose union is the square. A \emph{Mondrian partition} of the $n\times n$
+square is a partition into at least two rectangles with integer side lengths, no two of which
+are congruent; one exists for every $n\ge3$. Its \emph{defect} is the difference between the
+largest and the smallest area of its rectangles, and $M(n)$ denotes the least defect of a
+Mondrian partition of the $n\times n$ square~\cite{OEIS,OKuhn}. This is the Mondrian art
+problem, popularised by Gordon Hamilton. A Mondrian partition is \emph{perfect} if its defect
+is~$0$, that is, if all of its rectangles have the same area.
+
+Without the integrality condition, partitions of a square into noncongruent rectangles of equal
+area do exist. Blanche Descartes~\cite{Descartes} partitioned a square into rectangles of equal
+area with pairwise distinct heights and some irrational side lengths (see~\cite{LLT}).
+Dalf{\'o}, Fiol, L{\'o}pez and Mart{\'\i}nez-P{\'e}rez~\cite{DFLM} showed that a partition of a
+rectangle into noncongruent rectangles of equal area needs at least seven pieces, and that a
+square has one with $k$ pieces for every $k\ge7$.
+
+With integer side lengths, whether $M(n)=0$ for some $n$ has remained open. A perfect Mondrian
+partition with integer sides needs at least nine rectangles~\cite[Cor.~6.1]{DFLM}, and none exists
+for $n\le1000$~\cite{GLMR}. None exists when $n$ is a prime power, a product of at most three
+primes, or a product of four distinct primes~\cite[Thm~4.1]{DFL}; that paper has further cases. Lower bounds for the number of $n\le x$ with $M(n)\ne0$ were given
+in~\cite{OKuhn,OKF}. Lebowitz-Lockard and Tenenbaum~\cite{LLT} proved that the set of $n$ for
+which a perfect partition exists has upper density less than~$1$. In the other direction,
+$M(n)=O(n^{5/6})$~\cite{GSS} and $\liminf_n M(n)\le280$~\cite{OKS}. It has been conjectured
+that $M(n)\ne0$ for every~$n$~\cite[Conjecture~1.1]{LLT}; see also~\cite{OKS}.
+
+We show that this conjecture is false.
+
+\begin{theorem}\label{thm:main}
+Let
+\[
+n=4\,435\,200=2^{8}\cdot3^{2}\cdot5^{2}\cdot7\cdot11,\qquad
+A=\frac{n^2}{24}=819\,624\,960\,000=2^{13}\cdot3^{3}\cdot5^{4}\cdot7^{2}\cdot11^{2}.
+\]
+The square $[0,n]^2$ is the union of $24$ rectangles $R_i=[x_i,x_i+w_i]\times[y_i,y_i+h_i]$,
+where $x_i,y_i,w_i,h_i$ are integers with $x_i,y_i\ge0$ and $w_i,h_i>0$, such that the interiors
+of the $R_i$ are pairwise disjoint, $w_ih_i=A$ for every $i$, and the $24$ widths and $24$
+heights are $48$ pairwise distinct integers. In particular the $R_i$ have the same area and no
+two of them are congruent, and $M(n)=0$.
+\end{theorem}
+
+The rectangles are listed in Table~\ref{tab:rect} in reduced coordinates, and drawn in
+Figure~\ref{fig:square}. Their coordinates in the square are $x_i=275\,x'_i$, $w_i=275\,w'_i$,
+$y_i=672\,y'_i$, $h_i=672\,h'_i$, and are also in the ancillary file \anc{pmp24.json}.
+
+\bigskip
+\noindent\textbf{Priority.}
+The same partition, up to a reflection of the square, was found independently by Victor
+Tao, who made it public in the GitHub repository~\cite{Tao} on 13 December 2026. We found it
+on 14 December 2026 and learned of his work only afterwards. His repository also announces
+further results, among them that a perfect Mondrian partition of a square has at least $24$
+rectangles and that this one is the only one with $24$ rectangles, up to symmetry and scale; we
+refer to it for these. What this note adds is a proof that can be checked by hand and the
+computer and Lean verifications described below.
+
+\bigskip
+\noindent\textbf{Remarks.}
+Multiplying all coordinates by an integer $m\ge1$ shows that $M(mn)=0$ as well (compare~\cite{OKF}),
+so the set of $n$ with $M(n)=0$ has lower density at least $1/4\,435\,200$. The side $n$ is the
+smallest one for which this pattern has integer coordinates. Indeed, the numbers $x'_i,w'_i$ of
+Table~\ref{tab:rect} have no common divisor, and neither do the numbers $y'_i,h'_i$. So a copy of
+the pattern with integer coordinates in a square of side $n'$ is obtained by stretching the
+rectangle $[0,16\,128]\times[0,6\,600]$ by integers $s,t$ with $16\,128\,s=6\,600\,t=n'$, and
+$n'$ is then a multiple of $\operatorname{lcm}(16\,128,6\,600)=4\,435\,200$.
+Squares with a smaller side are known: the square of side $2\,402\,400$ admits a perfect
+partition into $26$ rectangles (ancillary file \anc{pmp26.json}).
+
+\section{The partition}\label{sec:partition}
+
+Table~\ref{tab:rect} lists $24$ rectangles $R'_i=[x'_i,x'_i+w'_i]\times[y'_i,y'_i+h'_i]$, given
+by the coordinates $(x'_i,y'_i)$ of the lower left corner, the width $w'_i$ and the height $h'_i$.
+They fill a rectangle of size $16\,128\times6\,600$ (Section~\ref{sec:proof}).
+Stretching the horizontal coordinates by $275$ and the vertical ones by $672$ turns this
+rectangle into the square $[0,4\,435\,200]^2$ and the $R'_i$ into the rectangles $R_i$ of
+Theorem~\ref{thm:main}. Table~\ref{tab:lengths} lists the $48$ side lengths of the $R_i$ in
+increasing order.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{The rectangles $R'_i=[x'_i,x'_i+w'_i]\times[y'_i,y'_i+h'_i]$ in the rectangle
+$[0,16\,128]\times[0,6\,600]$. Every row satisfies $w'_ih'_i=4\,435\,200$.}
+\label{tab:rect}
+\smallskip
+\input{reduced24}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\input{figure24}
+\caption{The partition of Theorem~\ref{thm:main}, drawn to scale. Rectangle $i$ is the
+rectangle $R_i$.}
+\label{fig:square}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\caption{The $48$ numbers $w_1,\dots,w_{24},h_1,\dots,h_{24}$ in increasing order, read row by
+row. No two are equal.}
+\label{tab:lengths}
+\smallskip
+\input{lengths24}
+\end{table}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+Put $a=275$ and $b=672$. They are coprime, since $275=5^2\cdot11$ and $672=2^5\cdot3\cdot7$.
+Put $L=16\,128$ and $H=6\,600$, so that $aL=bH=4\,435\,200=n$. Let $x'_i,y'_i,w'_i,h'_i$ be the
+integers of Table~\ref{tab:rect}, and set $x_i=ax'_i$, $w_i=aw'_i$, $y_i=by'_i$, $h_i=bh'_i$.
+These integers satisfy $x_i,y_i\ge0$ and $w_i,h_i>0$.
+
+\begin{proof}
+\emph{Areas.} Every row of Table~\ref{tab:rect} satisfies $w'_ih'_i=4\,435\,200$. Hence
+$w_ih_i=ab\cdot4\,435\,200=184\,800\cdot4\,435\,200=A$ for every $i$.
+
+\emph{Covering.} The numbers $0$, $L$, $x'_i$ and $x'_i+w'_i$ ($1\le i\le24$) take $14$ values
+$0=X_0<X_1<\dots<X_{13}=L$, which cut $[0,L]$ into $13$ vertical strips. For each strip
+$[X_{j-1},X_j]$, Table~\ref{tab:strips} lists the rectangles $R'_i$ with $x'_i\le X_{j-1}$ and
+$X_j\le x'_i+w'_i$, from bottom to top, with their heights. One checks, using
+Table~\ref{tab:rect}, that in each row of Table~\ref{tab:strips} the first rectangle has
+$y'_i=0$, that each following rectangle has $y'_i$ equal to the sum of the heights listed before
+it, and that the heights add up to $H$. So in each strip the rectangles are stacked without gap or overlap, from $y=0$ to
+$y=H$. Each $R'_i$ occurs exactly in the strips contained in $[x'_i,x'_i+w'_i]$, and is the
+union of its parts in these strips. Therefore the $R'_i$ have pairwise disjoint interiors and
+their union is $[0,L]\times[0,H]$. The map $(x,y)\mapsto(ax,by)$ sends this rectangle onto
+$[0,n]^2$ and each $R'_i$ onto $R_i$, so the $R_i$ have the same properties in the square.
+
+\emph{Distinct lengths.} The $24$ numbers $w'_i$ are pairwise distinct (Table~\ref{tab:rect}), so
+the $w_i$ are pairwise distinct, and since $w_ih_i=A$ for all $i$, so are the $h_i$. Suppose that
+$w_i=h_j$, that is $a\,w'_i=b\,h'_j$. As $\gcd(a,b)=1$, we get $w'_i=b\,t$ and $h'_j=a\,t$ for
+one integer $t$. In Table~\ref{tab:rect}, the $w'_i$ divisible by $672$ are
+$w'_1=672\cdot10$, $w'_{21}=672\cdot4$ and $w'_{24}=672\cdot8$, and the $h'_j$ divisible by
+$275$ are $h'_{20}=275\cdot9$, $h'_{21}=275\cdot6$, $h'_{23}=275\cdot21$ and
+$h'_{24}=275\cdot3$. The possible values of $t$ are $\{10,4,8\}$ and $\{9,6,21,3\}$, which are
+disjoint. So no width equals a height, and the $48$ lengths are pairwise distinct
+(Table~\ref{tab:lengths} shows the same directly).
+
+Two rectangles with sides parallel to the axes are congruent only if they have the same side
+lengths, in some order. So no two of the $R_i$ are congruent. Finally, the $R_i$ form a
+Mondrian partition of the $n\times n$ square, all of whose rectangles have area $A$, so its
+defect is $0$ and $M(n)=0$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\caption{The $13$ vertical strips of the rectangle $[0,16\,128]\times[0,6\,600]$. The numbers
+are the indices $i$ of Table~\ref{tab:rect}.}
+\label{tab:strips}
+\smallskip
+\input{strips24}
+\end{table}
+
+\section{Verification}\label{sec:verif}
+
+The following ancillary files check Theorem~\ref{thm:main}. The three Python programs read
+the same file \anc{pmp24.json} and were written by the same team, but share no code. The Lean
+files do not depend on them.
+
+\begin{enumerate}
+\item \anc{verify.py} checks the bounds, the equal areas and that the shapes are distinct up to
+rotation. It checks the $276$ pairs for overlap, and checks coverage slab by slab between
+consecutive vertical cut lines.
+\item \anc{check\_grid.py} cuts the square along all the coordinates that occur, which gives a
+$13\times12$ grid, and checks that each cell of this grid lies in exactly one rectangle.
+\item \anc{check\_strips.py} redoes the proof of Section~\ref{sec:proof}: the factors $275$
+and $672$, the $13$ strips, the divisibility argument and the distinctness of the $48$ lengths.
+\item \anc{PerfectMondrian24.lean} is a self-contained Lean~4 file~\cite{Lean4} that imports
+only Mathlib~\cite{Mathlib}. It defines the combinatorial model in about thirty lines: a
+rectangle is a set of unit cells, and a partition is a family of pairwise disjoint rectangles
+covering the grid. It then proves the theorem \texttt{PMP.Certificate.perfect\_24}, whose
+statement is
+\[
+\exists\, P : \mathtt{PMP}\ n\ n\ 24,\quad P.\mathtt{NonCongruent}\ \wedge\ P.\mathtt{A}=n^2/24,
+\]
+with $n$ and $n^2/24$ written out as numerals in the file. The kernel checks the $24$ rows by
+evaluation (\verb|decide +kernel|), and coverage follows from disjointness and a cardinality
+count.
+\item \anc{PerfectMondrian24Geom.lean} contains the previous file and proves
+\texttt{PMP.theorem\_one}, which states Theorem~\ref{thm:main} for closed rectangles of the
+Euclidean plane: their union is the square $[0,n]^2$, their interiors are pairwise disjoint, no
+isometry of the plane maps one onto another, and the $48$ lengths are distinct.
+\end{enumerate}
+
+With Lean v4.35.0-rc4 and Mathlib commit \texttt{9454a4c}, the command \verb|#print axioms|,
+which is at the end of both Lean files, reports only \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. The files \texttt{lean-toolchain} and \texttt{lakefile.toml} in
+\texttt{anc/} give the versions; see \anc{README.txt}.
+
+We also ran the Python programs on modified copies of the certificate: every entry changed
+by $\pm1$, random changes, removed, duplicated or rotated rectangles, and small false
+certificates. All of them are rejected (script \anc{mutants.py}).
+
+\section*{Use of AI tools}
+
+This result was obtained between October and December 2026 in a collaboration between the author
+and AI agents based on large language models. The author directed the project and set its
+priorities. The agents used the models Claude Opus~5.5 and Claude Sonnet~5.5 (Anthropic), through
+Claude Code, and, in December, GPT-6.3 Astra (OpenAI). They worked on proof attempts and
+computations in a shared repository. They designed, implemented and ran the computer search that
+found the partition, and they wrote the verification programs and the Lean files. This
+manuscript was drafted with the assistance of Claude Opus~5.5. The way the partition was found
+plays no role in the proof, which is a finite verification. Every claim about the partition is
+proved in the text or checked by the ancillary programs and Lean files; the statements in the
+introduction rely on the cited literature. The author takes full responsibility for the content
+of this paper.
+
+\begin{thebibliography}{99}
+
+\bibitem{DFL}
+C.~Dalf{\'o}, M.~A. Fiol and N.~L{\'o}pez,
+\emph{New results for the Mondrian art problem},
+Discrete Appl. Math. \textbf{293} (2021), 64--73. arXiv:2007.09639.
+
+\bibitem{DFLM}
+C.~Dalf{\'o}, M.~A. Fiol, N.~L{\'o}pez and A.~Mart{\'\i}nez-P{\'e}rez,
+\emph{Decompositions of a rectangle into non-congruent rectangles of equal area},
+Discrete Math. \textbf{344} (2021), 112389. arXiv:2007.09643.
+
+\bibitem{Descartes}
+B.~Descartes,
+\emph{The division of a square into rectangles},
+Eureka \textbf{34} (1971), 31--35.
+
+\bibitem{GLMR}
+N.~Garc{\'\i}a-Col{\'\i}n, D.~Leemans, M.~M{\"u}{\ss}ig and {\'E}.~Rold{\'a}n,
+\emph{There is no perfect Mondrian partition for squares of side lengths less than 1001},
+Discrete Appl. Math. \textbf{359} (2024), 400--406. arXiv:2311.02385.
+
+\bibitem{GSS}
+T.~Garrison, C.~Seiler and A.~Semchankau,
+\emph{New upper bounds on the Mondrian art problem},
+arXiv:2609.01998, 2026.
+
+\bibitem{LLT}
+N.~Lebowitz-Lockard and G.~Tenenbaum,
+\emph{On solutions to the Mondrian puzzle},
+preprint, 2026. HAL: hal-05729522.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+in: Automated Deduction -- CADE~28, Lecture Notes in Comput. Sci. \textbf{12699},
+Springer, 2021, 625--635.
+
+\bibitem{Mathlib}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and
+Proofs (CPP 2020), 367--381.
+
+\bibitem{OEIS}
+OEIS Foundation Inc.,
+\emph{The On-Line Encyclopedia of Integer Sequences}, sequence A276523,
+\url{https://oeis.org/A276523}.
+
+\bibitem{OKuhn}
+C.~O'Kuhn,
+\emph{The Mondrian puzzle: a connection to number theory},
+arXiv:1810.04585, 2018.
+
+\bibitem{OKF}
+C.~O'Kuhn and T.~Fellman,
+\emph{The Mondrian puzzle: a bound concerning the $M(n)=0$ case},
+Integers \textbf{21} (2021), A37. arXiv:2006.12547.
+
+\bibitem{OKS}
+C.~O'Kuhn and F.~Slaughter,
+\emph{A bounded-defect construction for the Mondrian art problem},
+arXiv:2610.19193, 2026.
+
+\bibitem{Tao}
+V.~Tao,
+\emph{mondrian-problem}, GitHub repository, made public in December 2026,
+\url{https://github.com/platers/mondrian-problem}.
+
+\end{thebibliography}
+
+\end{document}

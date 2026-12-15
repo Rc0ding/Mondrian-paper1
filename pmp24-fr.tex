@@ -1,0 +1,356 @@
+% Version francaise de pmp24.tex. Fichier genere : ne pas modifier.
+% python make_french.py produit pmp24-fr.tex (accents en commandes LaTeX, ASCII seul).
+% Compilation : tectonic --outdir build pmp24-fr.tex (depuis ce dossier).
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[english,french]{babel}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{babel}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Th{\'e}or{\`e}me}
+
+\newcommand{\anc}[1]{\texttt{anc/#1}}
+% Plus d'espace autour des titres de section que par d{\'e}faut dans amsart.
+\makeatletter
+\def\section{\@startsection{section}{1}\z@{1.8\linespacing\@plus.6\linespacing}{\linespacing}%
+  {\normalfont\scshape\centering}}
+\makeatother
+\newcommand{\stripheadA}{bande}
+\newcommand{\stripheadB}{rectangles, de bas en haut}
+\newcommand{\stripheadC}{leurs hauteurs (somme $6\,600$)}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}
+\renewcommand{\keywordsname}{Mots-cl{\'e}s}
+\renewcommand{\emailaddrname}{Adresse {\'e}lectronique}
+\makeatletter
+\@namedef{subjclassname@2020}{Classification MSC 2020}
+\makeatother
+
+\title{Une partition de Mondrian parfaite d'un carr{\'e} entier}
+\author{Remi Sergi}
+\email{remi.sergi@gmail.com}
+
+\subjclass[2020]{05B45, 52C20}
+\keywords{probl{\`e}me de l'art de Mondrian, puzzle de Mondrian, partition de Mondrian parfaite,
+pavage par des rectangles}
+
+\begin{document}
+
+\begin{abstract}
+Nous exhibons une partition du carr{\'e} de c{\^o}t{\'e} $n=4\,435\,200$ en $24$ rectangles {\`a} c{\^o}t{\'e}s
+entiers, tous d'aire $n^2/24$, dont les $48$ longueurs de c{\^o}t{\'e}s sont deux {\`a} deux distinctes. En
+particulier, deux de ces rectangles ne sont jamais congruents : le d{\'e}faut minimal $M(n)$ du
+probl{\`e}me de l'art de Mondrian est donc nul pour ce $n$, et la conjecture selon laquelle aucun
+carr{\'e} n'admet de partition de Mondrian parfaite est fausse. La m{\^e}me partition a {\'e}t{\'e} trouv{\'e}e
+ind{\'e}pendamment par V.~Tao~\cite{Tao}. Nous donnons une preuve v{\'e}rifiable {\`a} la main, {\`a} partir
+d'un rectangle de taille $16\,128\times6\,600$ d{\'e}coup{\'e} en $24$ pi{\`e}ces. Les coordonn{\'e}es, trois
+programmes de v{\'e}rification et deux fichiers Lean~4 sont fournis en fichiers annexes.
+\end{abstract}
+
+\maketitle
+
+\begin{center}
+\input{cover24}
+
+\smallskip
+{\small Les $24$ rectangles du th{\'e}or{\`e}me~\ref{thm:main}, {\`a} l'{\'e}chelle. Les couleurs sont
+seulement d{\'e}coratives.}
+\end{center}
+\clearpage
+
+\section{Introduction}
+
+Une \emph{partition} d'un carr{\'e} en rectangles est une famille de rectangles d'int{\'e}rieurs deux {\`a}
+deux disjoints dont la r{\'e}union est le carr{\'e}. Une \emph{partition de Mondrian} du carr{\'e}
+$n\times n$ est une partition en au moins deux rectangles {\`a} c{\^o}t{\'e}s entiers, deux {\`a} deux non
+congruents ; il en existe une pour tout $n\ge3$. Son \emph{d{\'e}faut} est la diff{\'e}rence entre la
+plus grande et la plus petite aire de ses rectangles, et $M(n)$ d{\'e}signe le plus petit d{\'e}faut
+d'une partition de Mondrian du carr{\'e} $n\times n$~\cite{OEIS,OKuhn}. C'est le probl{\`e}me de l'art
+de Mondrian, popularis{\'e} par Gordon Hamilton. Une partition de Mondrian est \emph{parfaite} si
+son d{\'e}faut est nul, c'est-{\`a}-dire si tous ses rectangles ont la m{\^e}me aire.
+
+Sans la condition d'int{\'e}gralit{\'e}, il existe des partitions d'un carr{\'e} en rectangles non
+congruents de m{\^e}me aire. Blanche Descartes~\cite{Descartes} a d{\'e}coup{\'e} un carr{\'e} en rectangles de
+m{\^e}me aire, de hauteurs deux {\`a} deux distinctes et dont certains c{\^o}t{\'e}s sont irrationnels
+(voir~\cite{LLT}). Dalf{\'o}, Fiol, L{\'o}pez et Mart{\'\i}nez-P{\'e}rez~\cite{DFLM} ont montr{\'e} qu'une partition
+d'un rectangle en rectangles non congruents de m{\^e}me aire compte au moins sept pi{\`e}ces, et qu'un
+carr{\'e} en admet une {\`a} $k$ pi{\`e}ces pour tout $k\ge7$.
+
+Avec des c{\^o}t{\'e}s entiers, la question de savoir si $M(n)=0$ pour un certain $n$ restait ouverte.
+Une partition de Mondrian parfaite {\`a} c{\^o}t{\'e}s entiers compte au moins neuf
+rectangles~\cite[Cor.~6.1]{DFLM}, et il n'en existe aucune pour $n\le1000$~\cite{GLMR}. Il n'en
+existe pas non plus lorsque $n$ est une puissance d'un nombre premier, un produit d'au plus trois
+nombres premiers, ou un produit de quatre nombres premiers distincts~\cite[Thm~4.1]{DFL} ; cet
+article contient d'autres cas. Des minorations du nombre d'entiers $n\le x$ tels que $M(n)\ne0$ ont {\'e}t{\'e} obtenues
+dans~\cite{OKuhn,OKF}. Lebowitz-Lockard et Tenenbaum~\cite{LLT} ont d{\'e}montr{\'e} que l'ensemble des
+$n$ pour lesquels une partition parfaite existe a une densit{\'e} sup{\'e}rieure strictement inf{\'e}rieure
+{\`a}~$1$. Dans l'autre sens, $M(n)=O(n^{5/6})$~\cite{GSS} et $\liminf_n M(n)\le280$~\cite{OKS}. Il
+a {\'e}t{\'e} conjectur{\'e} que $M(n)\ne0$ pour tout~$n$~\cite[conjecture~1.1]{LLT} ; voir
+aussi~\cite{OKS}.
+
+Nous montrons que cette conjecture est fausse.
+
+\begin{theorem}\label{thm:main}
+Soit
+\[
+n=4\,435\,200=2^{8}\cdot3^{2}\cdot5^{2}\cdot7\cdot11,\qquad
+A=\frac{n^2}{24}=819\,624\,960\,000=2^{13}\cdot3^{3}\cdot5^{4}\cdot7^{2}\cdot11^{2}.
+\]
+Le carr{\'e} $[0,n]^2$ est la r{\'e}union de $24$ rectangles
+$R_i=[x_i,x_i+w_i]\times[y_i,y_i+h_i]$, o{\`u} $x_i,y_i,w_i,h_i$ sont des entiers avec $x_i,y_i\ge0$
+et $w_i,h_i>0$, tels que les int{\'e}rieurs des $R_i$ sont deux {\`a} deux disjoints, $w_ih_i=A$ pour
+tout $i$, et les $24$ largeurs et les $24$ hauteurs sont $48$ entiers deux {\`a} deux distincts. En
+particulier les $R_i$ ont la m{\^e}me aire, deux d'entre eux ne sont jamais congruents, et $M(n)=0$.
+\end{theorem}
+
+Les rectangles sont donn{\'e}s dans le tableau~\ref{tab:rect} en coordonn{\'e}es r{\'e}duites, et repr{\'e}sent{\'e}s
+sur la figure~\ref{fig:square}. Leurs coordonn{\'e}es dans le carr{\'e} sont $x_i=275\,x'_i$,
+$w_i=275\,w'_i$, $y_i=672\,y'_i$, $h_i=672\,h'_i$, et figurent aussi dans le fichier annexe
+\anc{pmp24.json}.
+
+\bigskip
+\noindent\textbf{Ant{\'e}riorit{\'e}.}
+La m{\^e}me partition, {\`a} une sym{\'e}trie du carr{\'e} pr{\`e}s, a {\'e}t{\'e} trouv{\'e}e ind{\'e}pendamment par Victor Tao,
+qui l'a rendue publique dans le d{\'e}p{\^o}t GitHub~\cite{Tao} le 13 d{\'e}cembre 2026. Nous l'avons
+trouv{\'e}e le 14 d{\'e}cembre 2026 et n'avons connu son travail qu'ensuite. Son d{\'e}p{\^o}t annonce aussi
+d'autres r{\'e}sultats, entre autres qu'une partition de Mondrian parfaite d'un carr{\'e} compte au
+moins $24$ rectangles et que celle-ci est la seule {\`a} $24$ rectangles, {\`a} sym{\'e}trie et {\'e}chelle
+pr{\`e}s ; nous y renvoyons pour ces r{\'e}sultats. Cette note apporte une preuve v{\'e}rifiable {\`a} la main
+et les v{\'e}rifications par ordinateur et en Lean d{\'e}crites ci-dessous.
+
+\bigskip
+\noindent\textbf{Remarques.}
+En multipliant toutes les coordonn{\'e}es par un entier $m\ge1$, on obtient aussi $M(mn)=0$
+(comparer avec~\cite{OKF}) ; l'ensemble des $n$ tels que $M(n)=0$ a donc une densit{\'e} inf{\'e}rieure
+au moins {\'e}gale {\`a} $1/4\,435\,200$. Le c{\^o}t{\'e} $n$ est le plus petit pour lequel ce motif a des
+coordonn{\'e}es enti{\`e}res. En effet, les nombres $x'_i,w'_i$ du tableau~\ref{tab:rect} n'ont aucun
+diviseur commun, et les nombres $y'_i,h'_i$ non plus. Une copie du motif {\`a} coordonn{\'e}es enti{\`e}res
+dans un carr{\'e} de c{\^o}t{\'e} $n'$ s'obtient donc en {\'e}tirant le rectangle $[0,16\,128]\times[0,6\,600]$
+par des entiers $s,t$ tels que $16\,128\,s=6\,600\,t=n'$, et $n'$ est alors un multiple de
+$\operatorname{ppcm}(16\,128,6\,600)=4\,435\,200$. Il existe des carr{\'e}s de c{\^o}t{\'e} plus petit : le
+carr{\'e} de c{\^o}t{\'e} $2\,402\,400$ admet une partition parfaite en $26$ rectangles (fichier annexe
+\anc{pmp26.json}).
+
+\section{La partition}\label{sec:partition}
+
+Le tableau~\ref{tab:rect} donne $24$ rectangles
+$R'_i=[x'_i,x'_i+w'_i]\times[y'_i,y'_i+h'_i]$, d{\'e}crits par les coordonn{\'e}es $(x'_i,y'_i)$ de leur
+coin inf{\'e}rieur gauche, leur largeur $w'_i$ et leur hauteur $h'_i$. Ils remplissent un rectangle de
+taille $16\,128\times6\,600$ (section~\ref{sec:proof}). En {\'e}tirant les abscisses par $275$ et
+les ordonn{\'e}es par $672$, ce rectangle devient le carr{\'e} $[0,4\,435\,200]^2$ et les $R'_i$
+deviennent les rectangles $R_i$ du th{\'e}or{\`e}me~\ref{thm:main}. Le tableau~\ref{tab:lengths} donne
+les $48$ longueurs de c{\^o}t{\'e}s des $R_i$ dans l'ordre croissant.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{Les rectangles $R'_i=[x'_i,x'_i+w'_i]\times[y'_i,y'_i+h'_i]$ dans le rectangle
+$[0,16\,128]\times[0,6\,600]$. Chaque ligne v{\'e}rifie $w'_ih'_i=4\,435\,200$.}
+\label{tab:rect}
+\smallskip
+\input{reduced24}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\input{figure24}
+\caption{La partition du th{\'e}or{\`e}me~\ref{thm:main}, {\`a} l'{\'e}chelle. Le rectangle $i$ est le
+rectangle $R_i$.}
+\label{fig:square}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\caption{Les $48$ nombres $w_1,\dots,w_{24},h_1,\dots,h_{24}$ dans l'ordre croissant, ligne par
+ligne. Ils sont deux {\`a} deux distincts.}
+\label{tab:lengths}
+\smallskip
+\input{lengths24}
+\end{table}
+
+\section{Preuve du th{\'e}or{\`e}me~\ref{thm:main}}\label{sec:proof}
+
+Posons $a=275$ et $b=672$. Ils sont premiers entre eux, car $275=5^2\cdot11$ et
+$672=2^5\cdot3\cdot7$. Posons $L=16\,128$ et $H=6\,600$, de sorte que $aL=bH=4\,435\,200=n$.
+Soient $x'_i,y'_i,w'_i,h'_i$ les entiers du tableau~\ref{tab:rect}, et posons $x_i=ax'_i$,
+$w_i=aw'_i$, $y_i=by'_i$, $h_i=bh'_i$. Ces entiers v{\'e}rifient $x_i,y_i\ge0$ et $w_i,h_i>0$.
+
+\begin{proof}
+\emph{Aires.} Chaque ligne du tableau~\ref{tab:rect} v{\'e}rifie $w'_ih'_i=4\,435\,200$. Donc
+$w_ih_i=ab\cdot4\,435\,200=184\,800\cdot4\,435\,200=A$ pour tout $i$.
+
+\emph{Recouvrement.} Les nombres $0$, $L$, $x'_i$ et $x'_i+w'_i$ ($1\le i\le24$) prennent $14$
+valeurs $0=X_0<X_1<\dots<X_{13}=L$, qui d{\'e}coupent $[0,L]$ en $13$ bandes verticales. Pour chaque
+bande $[X_{j-1},X_j]$, le tableau~\ref{tab:strips} donne, de bas en haut, les rectangles $R'_i$
+tels que $x'_i\le X_{j-1}$ et $X_j\le x'_i+w'_i$, avec leurs hauteurs. On v{\'e}rifie, {\`a} l'aide du
+tableau~\ref{tab:rect}, que dans chaque ligne du tableau~\ref{tab:strips} le premier rectangle a
+$y'_i=0$, que chaque rectangle suivant a un $y'_i$ {\'e}gal {\`a} la somme des hauteurs qui le
+pr{\'e}c{\`e}dent, et que les hauteurs ont pour somme $H$. Dans chaque bande, les rectangles sont donc
+empil{\'e}s sans trou ni chevauchement, de $y=0$ {\`a} $y=H$. Chaque $R'_i$ appara{\^\i}t exactement dans les
+bandes contenues dans $[x'_i,x'_i+w'_i]$, et il est la r{\'e}union de ses parties dans ces bandes.
+Par cons{\'e}quent les $R'_i$ ont des int{\'e}rieurs deux {\`a} deux disjoints et leur r{\'e}union est
+$[0,L]\times[0,H]$. L'application $(x,y)\mapsto(ax,by)$ envoie ce rectangle sur $[0,n]^2$ et
+chaque $R'_i$ sur $R_i$, donc les $R_i$ ont les m{\^e}mes propri{\'e}t{\'e}s dans le carr{\'e}.
+
+\emph{Longueurs distinctes.} Les $24$ nombres $w'_i$ sont deux {\`a} deux distincts
+(tableau~\ref{tab:rect}), donc les $w_i$ le sont, et comme $w_ih_i=A$ pour tout $i$, les $h_i$
+aussi. Supposons que $w_i=h_j$, c'est-{\`a}-dire $a\,w'_i=b\,h'_j$. Comme $\operatorname{pgcd}(a,b)=1$,
+on a $w'_i=b\,t$ et $h'_j=a\,t$ pour un m{\^e}me entier $t$. Dans le tableau~\ref{tab:rect}, les
+$w'_i$ divisibles par $672$ sont $w'_1=672\cdot10$, $w'_{21}=672\cdot4$ et $w'_{24}=672\cdot8$,
+et les $h'_j$ divisibles par $275$ sont $h'_{20}=275\cdot9$, $h'_{21}=275\cdot6$,
+$h'_{23}=275\cdot21$ et $h'_{24}=275\cdot3$. Les valeurs possibles de $t$ sont $\{10,4,8\}$ et
+$\{9,6,21,3\}$, qui sont disjointes. Aucune largeur n'est donc {\'e}gale {\`a} une hauteur, et les $48$
+longueurs sont deux {\`a} deux distinctes (le tableau~\ref{tab:lengths} le montre aussi
+directement).
+
+Deux rectangles {\`a} c{\^o}t{\'e}s parall{\`e}les aux axes ne sont congruents que s'ils ont les m{\^e}mes
+longueurs de c{\^o}t{\'e}s, {\`a} l'ordre pr{\`e}s. Deux des $R_i$ ne sont donc jamais congruents. Enfin, les
+$R_i$ forment une partition de Mondrian du carr{\'e} $n\times n$ dont tous les rectangles ont l'aire
+$A$ ; son d{\'e}faut est nul et $M(n)=0$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\caption{Les $13$ bandes verticales du rectangle $[0,16\,128]\times[0,6\,600]$. Les nombres sont
+les indices $i$ du tableau~\ref{tab:rect}.}
+\label{tab:strips}
+\smallskip
+\input{strips24}
+\end{table}
+
+\section{V{\'e}rification}\label{sec:verif}
+
+Les fichiers annexes suivants v{\'e}rifient le th{\'e}or{\`e}me~\ref{thm:main}. Les trois programmes Python
+lisent le m{\^e}me fichier \anc{pmp24.json} et ont {\'e}t{\'e} {\'e}crits par la m{\^e}me {\'e}quipe, mais ne partagent
+aucun code. Les fichiers Lean ne d{\'e}pendent pas d'eux.
+
+\begin{enumerate}
+\item \anc{verify.py} v{\'e}rifie les bornes, l'{\'e}galit{\'e} des aires et le fait que les formes sont
+distinctes {\`a} rotation pr{\`e}s. Il teste les $276$ paires pour d{\'e}tecter tout chevauchement, et
+v{\'e}rifie le recouvrement bande par bande entre deux lignes de d{\'e}coupe verticales cons{\'e}cutives.
+\item \anc{check\_grid.py} d{\'e}coupe le carr{\'e} selon toutes les coordonn{\'e}es qui apparaissent, ce qui
+donne une grille $13\times12$, et v{\'e}rifie que chaque case de cette grille appartient {\`a} exactement
+un rectangle.
+\item \anc{check\_strips.py} refait la preuve de la section~\ref{sec:proof} : les facteurs $275$ et
+$672$, les $13$ bandes, l'argument de divisibilit{\'e} et la distinction des $48$ longueurs.
+\item \anc{PerfectMondrian24.lean} est un fichier Lean~4 autonome~\cite{Lean4} qui n'importe
+que Mathlib~\cite{Mathlib}. Il d{\'e}finit le mod{\`e}le combinatoire en une trentaine de lignes : un
+rectangle est un ensemble de cellules unit{\'e}, et une partition est une famille de rectangles deux
+{\`a} deux disjoints qui recouvre la grille. Il d{\'e}montre ensuite le th{\'e}or{\`e}me
+\texttt{PMP.Certificate.perfect\_24}, dont l'{\'e}nonc{\'e} est
+\[
+\exists\, P : \mathtt{PMP}\ n\ n\ 24,\quad P.\mathtt{NonCongruent}\ \wedge\ P.\mathtt{A}=n^2/24,
+\]
+o{\`u} $n$ et $n^2/24$ sont {\'e}crits en chiffres dans le fichier. Le noyau v{\'e}rifie les $24$ lignes par
+{\'e}valuation (\verb|decide +kernel|), et le recouvrement d{\'e}coule de la disjonction et d'un argument
+de cardinalit{\'e}.
+\item \anc{PerfectMondrian24Geom.lean} d{\'e}montre \texttt{PMP.theorem\_one} ; il reprend le
+fichier pr{\'e}c{\'e}dent. Ce th{\'e}or{\`e}me est l'{\'e}nonc{\'e} du th{\'e}or{\`e}me~\ref{thm:main} pour des rectangles ferm{\'e}s du
+plan euclidien : leur r{\'e}union est le carr{\'e} $[0,n]^2$, leurs int{\'e}rieurs sont deux {\`a} deux
+disjoints, aucune isom{\'e}trie du plan n'envoie l'un sur un autre, et les $48$ longueurs sont
+distinctes.
+\end{enumerate}
+
+Avec Lean v4.35.0-rc4 et Mathlib (commit \texttt{9454a4c}), la commande \verb|#print axioms|,
+qui figure {\`a} la fin des deux fichiers Lean, n'indique que \texttt{propext},
+\texttt{Classical.choice} et \texttt{Quot.sound}. Les fichiers \texttt{lean-toolchain} et
+\texttt{lakefile.toml} de \texttt{anc/} donnent les versions ; voir \anc{README.txt}.
+
+Nous avons aussi ex{\'e}cut{\'e} les programmes Python sur des copies modifi{\'e}es du certificat : chaque
+entr{\'e}e chang{\'e}e de $\pm1$, des changements al{\'e}atoires, des rectangles supprim{\'e}s, dupliqu{\'e}s ou
+tourn{\'e}s, et de petits faux certificats. Toutes sont rejet{\'e}es (script \anc{mutants.py}).
+
+\section*{Utilisation d'outils d'IA}
+
+Ce r{\'e}sultat a {\'e}t{\'e} obtenu entre octobre et d{\'e}cembre 2026, en collaboration entre l'auteur et des
+agents d'IA fond{\'e}s sur de grands mod{\`e}les de langage. L'auteur a dirig{\'e} le projet et fix{\'e} ses
+priorit{\'e}s. Les agents reposaient sur les mod{\`e}les Claude Opus~5.5 et Claude Sonnet~5.5
+(Anthropic), utilis{\'e}s via Claude Code, et, en d{\'e}cembre, GPT-6.3 Astra (OpenAI). Ils ont men{\'e} des
+tentatives de preuve et des calculs dans un d{\'e}p{\^o}t partag{\'e}. Ils ont con{\c c}u, programm{\'e} et ex{\'e}cut{\'e} la
+recherche informatique qui a trouv{\'e} la partition, et ils ont {\'e}crit les programmes de v{\'e}rification
+et les fichiers Lean. Ce manuscrit a {\'e}t{\'e} r{\'e}dig{\'e} avec l'aide de Claude Opus~5.5. La mani{\`e}re dont
+la partition a {\'e}t{\'e} trouv{\'e}e ne joue aucun r{\^o}le dans la preuve, qui est une v{\'e}rification finie.
+Chaque affirmation sur la partition est d{\'e}montr{\'e}e dans le texte ou v{\'e}rifi{\'e}e par les programmes
+et les fichiers Lean annexes ; les {\'e}nonc{\'e}s de l'introduction reposent sur la litt{\'e}rature cit{\'e}e.
+L'auteur assume l'enti{\`e}re responsabilit{\'e} du contenu de cet article.
+
+\begin{thebibliography}{99}
+
+\bibitem{DFL}
+C.~Dalf{\'o}, M.~A. Fiol et N.~L{\'o}pez,
+\emph{New results for the Mondrian art problem},
+Discrete Appl. Math. \textbf{293} (2021), 64--73. \foreignlanguage{english}{arXiv:}2007.09639.
+
+\bibitem{DFLM}
+C.~Dalf{\'o}, M.~A. Fiol, N.~L{\'o}pez et A.~Mart{\'\i}nez-P{\'e}rez,
+\emph{Decompositions of a rectangle into non-congruent rectangles of equal area},
+Discrete Math. \textbf{344} (2021), 112389. \foreignlanguage{english}{arXiv:}2007.09643.
+
+\bibitem{Descartes}
+B.~Descartes,
+\emph{The division of a square into rectangles},
+Eureka \textbf{34} (1971), 31--35.
+
+\bibitem{GLMR}
+N.~Garc{\'\i}a-Col{\'\i}n, D.~Leemans, M.~M{\"u}{\ss}ig et {\'E}.~Rold{\'a}n,
+\emph{There is no perfect Mondrian partition for squares of side lengths less than 1001},
+Discrete Appl. Math. \textbf{359} (2024), 400--406. \foreignlanguage{english}{arXiv:}2311.02385.
+
+\bibitem{GSS}
+T.~Garrison, C.~Seiler et A.~Semchankau,
+\emph{New upper bounds on the Mondrian art problem},
+\foreignlanguage{english}{arXiv:}2609.01998, 2026.
+
+\bibitem{LLT}
+N.~Lebowitz-Lockard et G.~Tenenbaum,
+\emph{On solutions to the Mondrian puzzle},
+pr{\'e}publication, 2026. HAL : hal-05729522.
+
+\bibitem{Lean4}
+L.~de~Moura et S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+dans : Automated Deduction -- CADE~28, Lecture Notes in Comput. Sci. \textbf{12699},
+Springer, 2021, 625--635.
+
+\bibitem{Mathlib}
+The mathlib Community,
+\emph{The Lean mathematical library},
+dans : Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and
+Proofs (CPP 2020), 367--381.
+
+\bibitem{OEIS}
+OEIS Foundation Inc.,
+\emph{The On-Line Encyclopedia of Integer Sequences}, suite A276523,
+\url{https://oeis.org/A276523}.
+
+\bibitem{OKuhn}
+C.~O'Kuhn,
+\foreignlanguage{english}{\emph{The Mondrian puzzle: a connection to number theory}},
+\foreignlanguage{english}{arXiv:}1810.04585, 2018.
+
+\bibitem{OKF}
+C.~O'Kuhn et T.~Fellman,
+\foreignlanguage{english}{\emph{The Mondrian puzzle: a bound concerning the $M(n)=0$ case}},
+Integers \textbf{21} (2021), A37. \foreignlanguage{english}{arXiv:}2006.12547.
+
+\bibitem{OKS}
+C.~O'Kuhn et F.~Slaughter,
+\emph{A bounded-defect construction for the Mondrian art problem},
+\foreignlanguage{english}{arXiv:}2610.19193, 2026.
+
+\bibitem{Tao}
+V.~Tao,
+\foreignlanguage{english}{\emph{mondrian-problem}}, d{\'e}p{\^o}t GitHub rendu public en d{\'e}cembre 2026,
+\url{https://github.com/platers/mondrian-problem}.
+
+\end{thebibliography}
+
+\end{document}

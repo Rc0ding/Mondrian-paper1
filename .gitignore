@@ -1,0 +1,10 @@
+build/
+arxiv-*.tar.gz
+rows.json
+*.aux
+*.log
+*.out
+anc/mutant.json
+anc/.lake/
+anc/lake-manifest.json
+__pycache__/
