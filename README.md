@@ -1,6 +1,6 @@
 # A perfect Mondrian partition of an integer square
 
-Remi Sergi, December 2026. DOI: [10.5281/zenodo.25240442](https://doi.org/10.5281/zenodo.25240442)
+Remi Sergi ([ORCID 0009-0000-2320-9948](https://orcid.org/0009-0000-2320-9948)), December 2026. DOI: [10.5281/zenodo.25240442](https://doi.org/10.5281/zenodo.25240442)
 
 The square of side $n = 4\,435\,200$ is cut into $24$ rectangles with integer sides, all of area
 $n^2/24 = 819\,624\,960\,000$, whose $48$ side lengths are pairwise distinct. No two of the

@@ -1,5 +1,5 @@
-# Minimal Lake project to check the two Lean files. Not compiled in the environment where this
-# file was written; the Lean and Mathlib versions are those of the checks reported in the paper.
+# Minimal Lake project to check the two Lean files, with the Lean and Mathlib versions of the
+# checks reported in the paper. Usage: see README.txt.
 name = "pmp24"
 
 [[require]]
